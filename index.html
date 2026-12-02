@@ -491,7 +491,7 @@
           <span class="card-title">Notion</span>
           <span class="card-sub">노트</span>
         </div>
-        <span class="kbd-badge">N</span>
+        <span class="kbd-badge">Z</span>
       </a>
       
       <a href="https://cje.korus.ac.kr/" target="_self" class="link-card c-blue">
@@ -536,7 +536,7 @@
           <span class="card-title">네이버</span>
           <span class="card-sub">naver.com</span>
         </div>
-        <span class="kbd-badge">R</span>
+        <span class="kbd-badge">N</span>
       </a>
 	  
       <a href="https://www.youtube.com/" target="_self" class="link-card c-blue">
@@ -772,12 +772,12 @@
     'g': { url: 'https://mail.google.com/mail/u/0/#search/is%3Aunread', label: 'Gmail' },
     'o': { url: 'https://calendar.google.com/', label: 'Google 캘린더' },
     'l': { url: 'https://lms.cje.ac.kr/', label: '학습관리시스템' },
-    'n': { url: 'https://www.notion.so/netzzi/bdf910f1e6b74d6791dd05c47456915d?v=0299cebafc2d402bb57ced6cdbb22698', label: 'Notion' },
+    'z': { url: 'https://www.notion.so/netzzi/bdf910f1e6b74d6791dd05c47456915d?v=0299cebafc2d402bb57ced6cdbb22698', label: 'Notion' },
     'k': { url: 'https://cje.korus.ac.kr/', label: 'KORUS' },
     'e': { url: 'https://cje.koedu.ac.kr/', label: 'KOEDU' },
     'f': { url: 'https://feedly.com/i/my/me', label: 'Feedly' },
     'd': { url: 'https://www.daum.net/', label: '다음' },
-    'r': { url: 'https://www.naver.com/', label: '네이버' },
+    'n': { url: 'https://www.naver.com/', label: '네이버' },
     'y': { url: 'https://www.youtube.com/', label: 'Youtube' },	
     't': { url: 'https://trends.google.co.kr/trending?geo=KR', label: 'Google 인기 검색어' },	
     'p': { url: 'https://www.perplexity.ai/', label: 'Perplexity' },	
@@ -786,7 +786,6 @@
     'j': { url: 'https://gemini.google.com/', label: 'Gemini' },	
     'i': { url: 'https://copilot.microsoft.com/', label: 'Copilot' },	
     'x': { url: 'https://grok.com/', label: 'Grok' },	
-    'z': { url: 'https://adot.ai/search/', label: 'Adot' },	
     'v': { url: 'https://keep.google.com/', label: 'Keep' },
     '/': { url: 'https://aichat.cje.ac.kr/', label: 'FactChat' },
     '1': { url: 'https://aagag.com/mirror/', label: 'AAGAG' },
@@ -822,7 +821,27 @@
         'https://retrodb.info/deal'
       ],
       label: 'Shopping'
-    }    
+    },
+    'alt+s': {
+      urls: [
+        'https://stock.naver.com/',
+        'https://www.judal.co.kr/',
+        'https://gall.dcinside.com/board/lists/?id=neostock',
+        'https://www.fmkorea.com/stock',
+        'https://gall.dcinside.com/mgallery/board/lists/?id=krstock',
+        'https://stock.naver.com/domestic/stock/035420/discussion?filter=all',
+        'https://gall.dcinside.com/board/lists/?id=neostock&s_type=search_subject&s_keyword=%EB%84%A4%EC%9D%B4%EB%B2%84',
+        'https://www.fmkorea.com/search.php?mid=stock&category=&search_keyword=%EB%84%A4%EC%9D%B4%EB%B2%84&search_target=title',
+        'https://gall.dcinside.com/mgallery/board/lists/?id=krstock&s_type=search_subject&s_keyword=%EB%84%A4%EC%9D%B4%EB%B2%84'
+      ],
+      label: 'Stock'
+    },
+    'alt+y': {
+      urls: [
+        'https://www.youtube.com/watch?v=aZyD6EPl6KU'
+      ],
+      label: 'YTN'
+    }
   };
 
   let toastTimer = null;
@@ -837,7 +856,21 @@
 
   document.addEventListener('keydown', function(e) {
     if (['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)) return;
-    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.metaKey || e.ctrlKey) return;
+
+    // Alt 조합 단축키 (Mac의 Option 키 특수문자 문제를 피하기 위해 e.code 사용)
+    if (e.altKey) {
+      if (!/^Key[A-Z]$/.test(e.code)) return;
+      const altKey = 'alt+' + e.code.slice(3).toLowerCase();
+      const altMulti = multiShortcuts[altKey];
+      if (altMulti) {
+        e.preventDefault();
+        altMulti.urls.forEach(url => window.open(url, '_blank'));
+        showToast(altKey, altMulti.label);
+      }
+      return;
+    }
+
     const key = e.key.toLowerCase();
 
     // 단일 URL 단축키
